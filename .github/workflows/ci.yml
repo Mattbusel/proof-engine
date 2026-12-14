@@ -31,6 +31,28 @@ jobs:
       - name: Doc tests
         run: cargo test --doc
 
+  math-only:
+    name: Maths without the engine (no system libraries, plus wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # Deliberately no libasound2-dev: default-features = false must not need it.
+      - name: Test (default-features = false)
+        run: cargo test --no-default-features --lib --tests
+      - name: Doc tests (default-features = false)
+        run: cargo test --no-default-features --doc
+      - name: Scripted systems and rayon without the engine
+        run: cargo test --no-default-features --features rhai-scripts,parallel --lib
+      - name: Clippy (default-features = false)
+        run: cargo clippy --no-default-features --lib --tests -- -D warnings
+      - name: Build for wasm32
+        run: cargo build --lib --no-default-features --target wasm32-unknown-unknown
+
   examples:
     name: Build examples (${{ matrix.os }})
     strategy:

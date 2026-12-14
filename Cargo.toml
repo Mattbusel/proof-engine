@@ -1,6 +1,6 @@
 [package]
 name = "proof-engine"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2021"
 rust-version = "1.88"
 authors = ["Matthew Busel <matt@tensorust.com>"]
@@ -20,11 +20,11 @@ all-features = true
 
 [dependencies]
 # OpenGL and windowing: glutin-winit bridges the two and handles version alignment
-glutin     = "0.32"
-glutin-winit = "0.5"
-glow       = "0.16"
-winit      = "0.30"
-raw-window-handle = "0.6"
+glutin = { version = "0.32", optional = true }
+glutin-winit = { version = "0.5", optional = true }
+glow = { version = "0.16", optional = true }
+winit = { version = "0.30", optional = true }
+raw-window-handle = { version = "0.6", optional = true }
 
 # Math
 glam  = "0.25"
@@ -36,30 +36,30 @@ colorgrad = { version = "0.9", default-features = false, features = ["std", "pre
 rhai = { version = "1.26", optional = true }
 
 # Font rasterization (pure Rust, no system deps)
-ab_glyph = "0.2"
+ab_glyph = { version = "0.2", optional = true }
 
 # Audio: cpal for the device, hound for reading and writing WAV files
-cpal  = "0.15"
-hound = "3.5"
+cpal  = { version = "0.15", optional = true }
+hound = { version = "3.5", optional = true }
 
 # Image encoding and decoding: frame capture (PNG, JPEG, animated GIF) and
 # image assets
-image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tga"] }
+image = { version = "0.25", optional = true, default-features = false, features = ["png", "jpeg", "gif", "bmp", "tga"] }
 
 # Bytemuck for safe GPU buffer casting (glyph instances)
-bytemuck = { version = "1", features = ["derive"] }
+bytemuck = { version = "1", features = ["derive"], optional = true }
 
 # Serialization (config)
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-toml  = "0.8"
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+toml  = { version = "0.8", optional = true }
 
 # Logging
 log        = "0.4"
-env_logger = "0.11"
+env_logger = { version = "0.11", optional = true }
 
 # Bitflags (used by scene_io SceneFlags)
-bitflags = "2"
+bitflags = { version = "2", optional = true }
 
 # Multi-core helpers (optional), e.g. math::attractors::rk4_step_all
 rayon = { version = "1", optional = true }
@@ -71,7 +71,14 @@ tungstenite = { version = "0.28", optional = true, default-features = false, fea
 rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std"] }
 
 [features]
-default = ["rhai-scripts"]
+default = ["engine", "rhai-scripts"]
+# Everything outside `math`: the OpenGL window and renderer, audio, input,
+# scenes, the editor and the game modules. Off, the crate is the maths alone
+# (ODE integrators, strange attractors, force fields, noise, springs, colour
+# maps) on glam and colorgrad: no window, GPU, sound card or system
+# libraries needed. `default-features = false, features = ["rhai-scripts"]`
+# keeps hot-reloaded scripted systems.
+engine = ["dep:glutin", "dep:glutin-winit", "dep:glow", "dep:winit", "dep:raw-window-handle", "dep:ab_glyph", "dep:cpal", "dep:hound", "dep:image", "dep:bytemuck", "dep:serde", "dep:serde_json", "dep:toml", "dep:env_logger", "dep:bitflags"]
 # math::scripted: dynamical systems written in Rhai, hot reloaded from disk.
 # Rhai adds `Add` impls for String, so in a crate that also links it,
 # `String + &String` needs an explicit `.as_str()`. Turn this feature off
@@ -79,9 +86,9 @@ default = ["rhai-scripts"]
 rhai-scripts = ["dep:rhai"]
 # networking::http (and the leaderboard and analytics clients built on it)
 # make real requests with ureq. Without it, requests fail with a clear error.
-http = ["dep:ureq"]
+http = ["engine", "dep:ureq"]
 # networking::websocket opens real connections with tungstenite.
-websocket = ["dep:tungstenite", "dep:rustls"]
+websocket = ["engine", "dep:tungstenite", "dep:rustls"]
 # Both of the above.
 net = ["http", "websocket"]
 # Spread per-point work across CPU cores with rayon (rk4_step_all).
@@ -95,10 +102,12 @@ ode_solvers = "0.6"
 [[bench]]
 name = "particle_bench"
 harness = false
+required-features = ["engine"]
 
 [[bench]]
 name = "glyph_bench"
 harness = false
+required-features = ["engine"]
 
 [[bench]]
 name = "attractor_bench"
@@ -106,74 +115,109 @@ harness = false
 
 [[example]]
 name = "hello_glyph"
+required-features = ["engine"]
 
 [[example]]
 name = "chaos_field"
+required-features = ["engine"]
 
 [[example]]
 name = "particle_demo"
+required-features = ["engine"]
 
 [[example]]
 name = "force_fields"
+required-features = ["engine"]
 
 [[example]]
 name = "amorphous_entity"
+required-features = ["engine"]
 
 [[example]]
 name = "strange_attractors"
+required-features = ["engine"]
 
 [[example]]
 name = "full_combat"
+required-features = ["engine"]
 
 [[example]]
 name = "galaxy"
+required-features = ["engine"]
 
 [[example]]
 name = "heartbeat"
+required-features = ["engine"]
 
 [[example]]
 name = "math_rain"
+required-features = ["engine"]
 
 [[example]]
 name = "supernova"
+required-features = ["engine"]
 
 [[example]]
 name = "playground"
+required-features = ["engine"]
 
 [[example]]
 name = "showcase"
+required-features = ["engine"]
 
 [[example]]
 name = "particle_entity"
+required-features = ["engine"]
 
 [[example]]
 name = "convergence"
+required-features = ["engine"]
 
 [[example]]
 name = "colossus"
+required-features = ["engine"]
 
 [[example]]
 name = "sculptor"
+required-features = ["engine"]
 
 [[example]]
 name = "apotheosis"
+required-features = ["engine"]
 
 [[example]]
 name = "sky"
+required-features = ["engine"]
 
 [[example]]
 name = "lorenz"
+required-features = ["engine"]
 
 [[example]]
 name = "quickstart"
+required-features = ["engine"]
 
 [[example]]
 name = "audio_bounce"
+required-features = ["engine"]
 
 [[example]]
 name = "scripted_attractor"
-required-features = ["rhai-scripts"]
+required-features = ["engine", "rhai-scripts"]
 
 [[bin]]
 name = "proof_editor"
 path = "src/bin/proof_editor.rs"
+required-features = ["engine"]
+
+[[test]]
+name = "entity_physics"
+required-features = ["engine"]
+
+[[test]]
+name = "particle_skin"
+required-features = ["engine"]
+
+[[test]]
+name = "screen_fx"
+required-features = ["engine"]

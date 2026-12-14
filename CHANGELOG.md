@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 (2026-12-14)
+
+### Added
+- **The maths on its own: `default-features = false`.** A new default feature, `engine`, now holds everything outside `math` (the OpenGL window and renderer, audio, input, scenes, the editor, the game modules). With it off, the crate is the integrators, strange attractors, force fields, noise, springs and colour maps on glam and colorgrad: no OpenGL, winit, cpal or image codecs, and no ALSA headers on Linux. Measured on the maintainer's machine: 21 crates in the dependency tree instead of 138, and a clean `cargo build --lib` in 8 s instead of 145 s (debug, 2 jobs). It also builds for `wasm32-unknown-unknown`. `rhai-scripts` and `parallel` work without the engine.
+- CI job `math-only`: tests, doc tests, clippy and a wasm32 build with `default-features = false`, on a runner without the ALSA headers.
+
+### Changed
+- `engine` is on by default, so code using the default features builds unchanged. Breaking only for `default-features = false` users who used engine modules: add `features = ["engine"]`. `http` and `websocket` turn on `engine`.
+- Examples, the engine integration tests, the glyph and particle benches and the `proof_editor` binary declare `required-features = ["engine"]`.
+- 0.3.2 on crates.io had the same code as 0.3.1 (a version bump only).
+
+
 ## 0.3.1 (2026-10-17)
 
 - `repository` now points at GitHub (GitLab stays as the mirror and hosts the release downloads); crates.io keyword `attractor` replaced by `graphics`. README: CI and MSRV badges. No code changes.

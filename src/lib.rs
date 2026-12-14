@@ -34,6 +34,8 @@
 //! is compiled here but not run:
 //!
 //! ```rust,no_run
+//! # #[cfg(feature = "engine")]
+//! # fn main() {
 //! use proof_engine::math::attractors::rk4_step;
 //! use proof_engine::prelude::*;
 //! use proof_engine::render::ui_layer::UiParticle;
@@ -56,7 +58,29 @@
 //!         .collect();
 //!     engine.ui.draw_particles(dots);
 //! });
+//! # }
+//! # #[cfg(not(feature = "engine"))]
+//! # fn main() {}
 //! ```
+//!
+//! ## Just the maths: `default-features = false`
+//!
+//! The integrators, attractors, fields, noise, springs and colour maps in
+//! [`math`] do not need the window, renderer or audio. Turn off the default
+//! `engine` feature and the crate builds without OpenGL, winit, cpal (no ALSA
+//! headers on Linux) or image codecs, for a simulation, a plotter, a server
+//! or a WebAssembly build:
+//!
+//! ```toml
+//! [dependencies]
+//! proof-engine = { version = "0.4", default-features = false }
+//! # add features = ["rhai-scripts"] for hot-reloaded scripted systems,
+//! # or "parallel" for rk4_step_all across cores
+//! ```
+//!
+//! On the maintainer's machine this takes the dependency tree from 138
+//! crates to 21. Everything else in the crate is behind `engine`, which is
+//! on by default, so existing code builds unchanged.
 //!
 //! ## Where to look
 //!
@@ -74,97 +98,179 @@
 //! [README](https://gitlab.com/mattbusel/proof-engine#capture-frames-from-any-program).
 
 pub mod math;
+#[cfg(feature = "engine")]
 pub mod glyph;
+#[cfg(feature = "engine")]
 pub mod entity;
+#[cfg(feature = "engine")]
 pub mod particle;
+#[cfg(feature = "engine")]
 pub mod scene;
+#[cfg(feature = "engine")]
 pub mod render;
+#[cfg(feature = "engine")]
 pub mod audio;
+#[cfg(feature = "engine")]
 pub mod integration;
+#[cfg(feature = "engine")]
 pub mod input;
+#[cfg(feature = "engine")]
 pub mod config;
+#[cfg(feature = "engine")]
 pub mod tween;
+#[cfg(feature = "engine")]
 pub mod debug;
+#[cfg(feature = "engine")]
 pub mod ui;
+#[cfg(feature = "engine")]
 pub mod timeline;
+#[cfg(feature = "engine")]
 pub mod procedural;
+#[cfg(feature = "engine")]
 pub mod physics;
+#[cfg(feature = "engine")]
 pub mod combat;
+#[cfg(feature = "engine")]
 pub mod spatial;
+#[cfg(feature = "engine")]
 pub mod effects;
+#[cfg(feature = "engine")]
 pub mod anim;
+#[cfg(feature = "engine")]
 pub mod animation;
+#[cfg(feature = "engine")]
 pub mod ai;
+#[cfg(feature = "engine")]
 pub mod networking;
+#[cfg(feature = "engine")]
 pub mod replay;
+#[cfg(feature = "engine")]
 pub mod scripting;
+#[cfg(feature = "engine")]
 pub mod terrain;
+#[cfg(feature = "engine")]
 pub mod ecs;
+#[cfg(feature = "engine")]
 pub mod editor;
+#[cfg(feature = "engine")]
 pub mod asset;
+#[cfg(feature = "engine")]
 pub mod save;
+#[cfg(feature = "engine")]
 /// Character stats, inventory, skills and quests.
 pub mod character;
+#[cfg(feature = "engine")]
 pub mod dsp;
+#[cfg(feature = "engine")]
 pub mod game;
+#[cfg(feature = "engine")]
 pub mod profiler;
+#[cfg(feature = "engine")]
 pub mod vfx;
+#[cfg(feature = "engine")]
 pub mod netcode;
+#[cfg(feature = "engine")]
 pub mod network;
+#[cfg(feature = "engine")]
 pub mod world;
+#[cfg(feature = "engine")]
 pub mod crafting;
+#[cfg(feature = "engine")]
 /// Navigation meshes, A* search and steering.
 pub mod pathfinding;
+#[cfg(feature = "engine")]
 pub mod economy;
+#[cfg(feature = "engine")]
 pub mod behavior;
+#[cfg(feature = "engine")]
 /// Atmosphere, precipitation and climate simulation.
 pub mod weather;
+#[cfg(feature = "engine")]
 pub mod deferred;
+#[cfg(feature = "engine")]
 pub mod shader_graph;
+#[cfg(feature = "engine")]
 pub mod surfaces;
+#[cfg(feature = "engine")]
 pub mod rendergraph;
+#[cfg(feature = "engine")]
 pub mod compute;
+#[cfg(feature = "engine")]
 pub mod lighting;
+#[cfg(feature = "engine")]
 pub mod number_theory;
+#[cfg(feature = "engine")]
 /// Graph data structures, layout, community detection, paths and flows.
 pub mod graph;
+#[cfg(feature = "engine")]
 /// Hyperbolic, spherical and toroidal spaces and portals.
 pub mod topology;
+#[cfg(feature = "engine")]
 pub mod stochastic;
+#[cfg(feature = "engine")]
 pub mod ml;
+#[cfg(feature = "engine")]
 pub mod wgpu_backend;
+#[cfg(feature = "engine")]
 pub mod geometry;
+#[cfg(feature = "engine")]
 pub mod symbolic;
+#[cfg(feature = "engine")]
 pub mod solver;
+#[cfg(feature = "engine")]
 pub mod fractal;
+#[cfg(feature = "engine")]
 pub mod metaball;
+#[cfg(feature = "engine")]
 pub mod worldgen;
+#[cfg(feature = "engine")]
 pub mod ecology;
+#[cfg(feature = "engine")]
 pub mod narrative;
+#[cfg(feature = "engine")]
 pub mod electromagnetic;
+#[cfg(feature = "engine")]
 pub mod relativistic;
+#[cfg(feature = "engine")]
 /// Quantum mechanics simulations: Schrodinger solvers, tunneling, entanglement and more.
 pub mod quantum;
+#[cfg(feature = "engine")]
 /// Sparse voxel octree global illumination (voxel cone tracing), not wired into the demos.
 pub mod svogi;
+#[cfg(feature = "engine")]
 pub mod curves;
+#[cfg(feature = "engine")]
 pub mod nishita_sky;
+#[cfg(feature = "engine")]
 pub mod volumetric_fog;
+#[cfg(feature = "engine")]
 pub mod tiled_lighting;
+#[cfg(feature = "engine")]
 pub mod export;
+#[cfg(feature = "engine")]
 mod capture;
 
+#[cfg(feature = "engine")]
 pub use config::EngineConfig;
 pub use math::{MathFunction, ForceField, Falloff, AttractorType};
+#[cfg(feature = "engine")]
 pub use glyph::{Glyph, RenderLayer, BlendMode};
+#[cfg(feature = "engine")]
 pub use entity::AmorphousEntity;
+#[cfg(feature = "engine")]
 pub use particle::{MathParticle, ParticleInteraction};
+#[cfg(feature = "engine")]
 pub use scene::SceneGraph;
+#[cfg(feature = "engine")]
 pub use render::camera::ProofCamera;
+#[cfg(feature = "engine")]
 pub use input::{InputState, Key};
+#[cfg(feature = "engine")]
 pub use render::pipeline::FrameStats;
+#[cfg(feature = "engine")]
 pub use audio::AudioEvent;
 
+#[cfg(feature = "engine")]
 /// The main engine struct. Create once, run forever.
 pub struct ProofEngine {
     /// Engine settings; most render settings are read every frame.
@@ -191,6 +297,7 @@ pub struct ProofEngine {
     pipeline: Option<render::Pipeline>,
 }
 
+#[cfg(feature = "engine")]
 impl ProofEngine {
     /// Create the engine. The window and GL context are created when `run`
     /// or `run_ui` is called; audio starts now if enabled and a device exists.
@@ -485,6 +592,7 @@ impl ProofEngine {
     }
 }
 
+#[cfg(feature = "engine")]
 /// Request quit on next frame.
 impl ProofEngine {
     /// Ask the run loop to exit at the end of the current frame.
@@ -549,9 +657,10 @@ impl ProofEngine {
 
 /// Common imports for using Proof Engine.
 pub mod prelude {
+    pub use crate::{MathFunction, ForceField, Falloff, AttractorType};
+    #[cfg(feature = "engine")]
     pub use crate::{
         ProofEngine, EngineConfig,
-        MathFunction, ForceField, Falloff, AttractorType,
         Glyph, RenderLayer, BlendMode,
         AmorphousEntity,
         MathParticle, ParticleInteraction,
