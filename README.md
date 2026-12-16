@@ -1,20 +1,39 @@
-# Proof Engine
+# Proof Engine: Every pixel obeys an equation.
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
 [![crates.io](https://img.shields.io/crates/v/proof-engine.svg)](https://crates.io/crates/proof-engine) [![CI](https://github.com/Mattbusel/proof-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/Mattbusel/proof-engine/actions/workflows/ci.yml)
 
-Rust engine that draws math in real time.
+**Most engines fake physics. *This one is made of it.*** Proof Engine moves every point by an equation, Lorenz and six other strange attractors, and draws it with HDR glow in real time: 40,000 points in 1.21 ms per frame on one CPU core. It ships 21 demos, records any of them to a GIF, and already runs a game on Steam.
 
-40,000 Lorenz points in 1.21 ms per frame on one core.
+| **1.21 ms** | **21** | **Steam** | **33** |
+|---|---|---|---|
+| [per frame for 40,000 Lorenz points on one core](https://github.com/Mattbusel/proof-engine) | [demos, from galaxies to attractors](https://github.com/Mattbusel/proof-engine/blob/main/docs/DEMOS.md) | [it runs O'BLOCK, free on Steam](https://store.steampowered.com/app/5357680/) | [GitHub stars](https://github.com/Mattbusel/proof-engine/stargazers) |
+
+```sh
+cargo add proof-engine
+```
+
+No Rust? [Download the Windows demo](https://gitlab.com/mattbusel/proof-engine/-/releases/permalink/latest/downloads/proof-lorenz.exe) · [Play O'BLOCK on Steam](https://store.steampowered.com/app/5357680/)
+
+**Already done.**
+
+- **It runs a game on Steam.** [O'BLOCK](https://store.steampowered.com/app/5357680/) runs on Proof Engine, free to play.
+- **40,000 chaotic points in a millisecond.** 1.21 ms per frame for the Lorenz demo on a single core.
+- **21 demos.** Lorenz and six other attractors, a 3,000-glyph spiral galaxy with a hot core, and more.
+- **Every demo is shareable.** A built-in recorder turns any scene into a GIF.
+
+**Where this goes.**
+
+- **Math you can play.** Games whose rules are differential equations, not scripted animations.
+- **Live visual proofs.** Built so a classroom can watch chaos emerge from three lines of mathematics.
+- **A generative art instrument.** Equations as brushes, at frame rate.
+
+Project site: https://mattbusel.github.io/proof-engine/
+
+## Quick look
 
 <img src="assets/gifs/galaxy.gif" width="100%" alt="The galaxy demo: about 3,000 glyphs on four spiral arms with a hot core.">
-
-- Moves points by equations: Lorenz and six other attractors.
-- Draws them with HDR glow.
-- Records a GIF of any demo.
-- Ships 21 demos.
-- Runs [O'BLOCK](https://store.steampowered.com/app/5357680/?utm_source=github&utm_medium=readme&utm_campaign=proof-engine), free on Steam.
 
 ## Install
 
