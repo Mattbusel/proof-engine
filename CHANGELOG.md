@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Docs: new project site at https://mattbusel.github.io/proof-engine/ ("Every pixel obeys an equation."), with install box, linked proof numbers and structured data; new social preview card.
+
 ## 0.4.0 (2026-12-14)
 
 ### Added
