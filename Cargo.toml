@@ -1,13 +1,13 @@
 [package]
 name = "proof-engine"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 rust-version = "1.88"
 authors = ["Matthew Busel <matt@tensorust.com>"]
 license = "MIT"
 description = "Render a seamless camera orbit around a Lorenz attractor for concert visuals and LED walls. Export frames without a GPU, window or audio device."
 repository = "https://github.com/Mattbusel/proof-engine"
-homepage = "https://proof-engine-rs.vercel.app/"
+homepage = "https://mattbusel.github.io/proof-engine/"
 documentation = "https://docs.rs/proof-engine"
 keywords = ["generative-art", "creative-coding", "vj", "visuals", "opengl"]
 categories = ["game-engines", "graphics", "rendering", "simulation", "mathematics"]

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.4.1 (2026-12-18)
 
+- Render a looping Lorenz camera orbit to a directory of PPM frames with `vj_loop`. Use `--no-default-features` for headless rendering and encode the frames with FFmpeg.
 - Docs: new project site at https://mattbusel.github.io/proof-engine/ ("Every pixel obeys an equation."), with install box, linked proof numbers and structured data; new social preview card.
 
 ## 0.4.0 (2026-12-14)
