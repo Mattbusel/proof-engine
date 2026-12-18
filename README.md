@@ -2,6 +2,10 @@
 
 Render a seamless camera orbit around a Lorenz attractor for concert visuals and LED walls. Export frames without a GPU, window or audio device.
 
+**Run `vj-loop` without Rust** · [Linux x64](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-linux-x64) · [Windows x64, unsigned](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-windows-x64.exe) · [SHA-256](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/SHA256SUMS) · [Download the 1080p loop](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/lorenz-1080p.mp4)
+
+[GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
+
 **Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/proof-engine). Run these commands from the repository root.
 
 ```sh
@@ -18,6 +22,64 @@ Resolume sells ready-made clips. Render your own lengths and resolutions here, t
 [Request a custom loop pack](mailto:mattbusel@gmail.com?subject=Proof%20Engine%20custom%20loop%20pack)
 
 [Watch the four-second render](https://github.com/Mattbusel/proof-engine/raw/main/docs/lorenz-loop.mp4)
+
+## GitHub Actions
+
+Generate a 16:9 H.264 video at 30 fps. A full orbit takes four seconds at 120 frames. Install FFmpeg with libx264 first. Width must be a multiple of 32 from 160 to 1920. Use 2 to 240 frames. Allow 1.5 GB free at the largest setting.
+
+Save [the workflow](https://github.com/Mattbusel/proof-engine/blob/main/examples/vj-loop.yml) as `.github/workflows/vj-loop.yml` on your default branch. Select **Actions → Lorenz VJ Loop Renderer → Run workflow**. The action verifies the Linux x64 executable against a pinned SHA-256 before running it. Remove the upload step for sensitive reports. You can read the file in the same job with `${{ steps.check.outputs.report }}`.
+
+```yaml
+name: Lorenz VJ Loop Renderer
+on: [workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  vj-loop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: Mattbusel/proof-engine@8b435a05e4482eb6a281a2c40a514b47c593fecf
+        id: check
+        with:
+          width: '960'
+          frames: '120'
+      - name: Save MP4
+        if: always() && steps.check.outputs.report != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: vj-loop
+          path: ${{ steps.check.outputs.report }}
+          retention-days: 3
+```
+
+## Prebuilt CLI
+
+Render a 16:9 orbit into a new directory of numbered PPM frames. Start with the included 1080p four-second MP4 or generate a custom length. No GPU required.
+
+Linux x86-64 with Homebrew and glibc 2.35 or later
+
+```sh
+brew install mattbusel/tap/vj-loop
+vj-loop orbit 960 120
+ffmpeg -framerate 30 -i orbit/%04d.ppm -c:v libx264 -pix_fmt yuv420p orbit.mp4
+```
+
+Windows x64 with Scoop
+
+```powershell
+scoop bucket add mattbusel https://github.com/Mattbusel/scoop-bucket
+scoop install mattbusel/vj-loop
+```
+
+Choose an output folder that does not exist yet. For a direct download, verify [the checksum](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/SHA256SUMS) before running the binary. On Linux, run `chmod +x vj-loop-linux-x64` and use `./vj-loop-linux-x64` in place of `vj-loop`.
+
+[Request custom visuals for a venue](mailto:mattbusel@gmail.com?subject=Proof%20Engine%20venue%20loop)
 
 ## Library and installation
 
