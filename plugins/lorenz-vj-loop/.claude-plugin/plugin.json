@@ -1,0 +1,9 @@
+{
+  "name": "lorenz-vj-loop",
+  "version": "1.0.0",
+  "description": "Render a seamless Lorenz camera orbit and encode it for a VJ set or LED wall. Use for reproducible headless stage visuals, frame sequences or a loopable H.264 clip.",
+  "author": {
+    "name": "Tensorust"
+  },
+  "license": "MIT"
+}

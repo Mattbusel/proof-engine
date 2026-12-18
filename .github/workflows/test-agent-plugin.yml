@@ -1,0 +1,48 @@
+name: Verify lorenz-vj-loop plugin
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/lorenz-vj-loop/**", ".github/workflows/test-agent-plugin.yml", ".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: Mattbusel/proof-engine@ce13c827bd217e5d2727911541b83cfc7ba88aa1
+        id: good
+        with:
+          width: '320'
+          frames: '12'
+      - name: Verify output
+        env:
+          REPORT: ${{ steps.good.outputs.report }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of csv=p=0 "$REPORT")" = '320,180,12'
+      - name: Check client discovery and workflow revision
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, yaml
+          root = pathlib.Path('plugins/lorenz-vj-loop')
+          skill = root / 'skills/lorenz-vj-loop'
+          for manifest in [root/'plugin.json', root/'.claude-plugin/plugin.json']:
+              assert json.loads(manifest.read_text())['name'] == 'lorenz-vj-loop'
+          for catalog in ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json']:
+              entry = json.loads(pathlib.Path(catalog).read_text())['plugins'][0]
+              source = entry['source']
+              assert pathlib.Path(source if isinstance(source,str) else source['path']) == root
+          front = yaml.safe_load((skill/'SKILL.md').read_text().split('---',2)[1])
+          assert front['name']==skill.name and front['description']
+          steps = yaml.safe_load((skill/'assets/check.yml').read_text())['jobs']['verify']['steps']
+          assert next(s for s in steps if s.get('id')=='check')['uses'] == 'Mattbusel/proof-engine@ce13c827bd217e5d2727911541b83cfc7ba88aa1'
+          PY

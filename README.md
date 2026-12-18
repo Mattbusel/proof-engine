@@ -4,7 +4,7 @@ Render a seamless camera orbit around a Lorenz attractor for concert visuals and
 
 **Run `vj-loop` without Rust** · [Linux x64](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-linux-x64) · [Windows x64, unsigned](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-windows-x64.exe) · [SHA-256](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/SHA256SUMS) · [Download the 1080p loop](https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/lorenz-1080p.mp4)
 
-[GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
+[Claude Code and Codex plugin](plugins/lorenz-vj-loop/) · [GitHub Actions workflow](#github-actions) · [Homebrew and Scoop](#prebuilt-cli)
 
 **Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/proof-engine). Run these commands from the repository root.
 
