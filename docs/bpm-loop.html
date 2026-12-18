@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>BPM to video loop calculator | proof-engine</title>
+<meta name="description" content="Choose the tempo, bar count and output frame rate. Get a frame count, timing error, disk estimate and ready-to-run Lorenz loop commands for your VJ set.">
+<link rel="canonical" href="https://mattbusel.github.io/proof-engine/bpm-loop.html">
+<meta property="og:title" content="BPM to video loop calculator">
+<meta property="og:description" content="Choose the tempo, bar count and output frame rate. Get a frame count, timing error, disk estimate and ready-to-run Lorenz loop commands for your VJ set.">
+<meta property="og:url" content="https://mattbusel.github.io/proof-engine/bpm-loop.html">
+<style>
+:root{color-scheme:dark;--a:#e5afff;--muted:#b6bdc9;--line:#303740;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:#0c0f13;color:#f3f4f6;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:0 24px 64px}nav,.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);padding:22px 0;margin-bottom:54px;font:14px var(--mono)}
+a{color:var(--a);text-underline-offset:4px}h1,h2,p{margin:0 0 16px}h1{font-size:clamp(34px,5.3vw,60px);line-height:1.05;letter-spacing:-.045em;max-width:23ch}p{color:var(--muted);max-width:76ch}h2{font-size:21px;letter-spacing:-.02em}
+.eyebrow,label,small{font:13px/1.5 var(--mono);color:var(--muted)}.eyebrow{color:var(--a);letter-spacing:.05em;text-transform:uppercase;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin:30px 0}
+article,form{min-width:0;padding:24px;background:#14191f;border:1px solid var(--line);border-radius:14px}
+label{display:block;margin:14px 0 5px}input,textarea,pre{color:#edf0f4;background:#0c1015;border:1px solid var(--line);padding:12px;font:14px/1.52 var(--mono);border-radius:7px;width:100%}textarea{resize:vertical}input{max-width:200px}
+pre{max-height:340px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}button{font:600 14px system-ui;background:var(--a);color:#11151a;padding:11px 16px;cursor:pointer;border:none;border-radius:8px}button[type=reset]{color:var(--muted);background:none}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}#total{font-size:clamp(23px,3vw,33px);letter-spacing:-.04em;line-height:1.15}
+.bar{margin-top:18px}small{display:block;margin-top:12px}section{border-top:1px solid var(--line);padding:30px 0;margin-top:24px}summary{cursor:pointer;color:var(--a)}video{max-width:100%;border-radius:8px;margin-top:16px}
+@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding:0 16px 24px}article,form{padding:16px}nav{margin-bottom:36px}textarea,input{font-size:16px}}
+</style></head>
+<body><main>
+<nav><a href="./">← proof-engine</a><a href="https://github.com/Mattbusel/proof-engine">Source on GitHub ↗</a></nav>
+<div class="eyebrow">BPM to video loop calculator</div>
+<h1>Make one camera orbit land on the downbeat.</h1>
+<p>Choose the tempo, bar count and output frame rate. Get a frame count, timing error, disk estimate and ready-to-run Lorenz loop commands for your VJ set.</p>
+<div class="grid">
+<form id="tool" autocomplete="off"><h2>Inputs</h2><label for="bpm">Tempo · BPM</label><input id="bpm" type="number" step="any" value="120" autocomplete="off" required>
+<label for="bars">Bars · 4/4</label><input id="bars" type="number" step="any" value="2" autocomplete="off" required>
+<label for="fps">Frames per second</label><input id="fps" type="number" step="any" value="30" autocomplete="off" required>
+<label for="width">Width · multiple of 32</label><input id="width" type="number" step="any" value="1920" autocomplete="off" required>
+<div class="bar"><button type="submit">Build the loop</button><button type="reset">Reset example</button></div>
+<small>Runs in this tab. No input is uploaded.</small>
+</form>
+<article><div id="status" class="eyebrow">Example result</div><div aria-live="polite"><h2 id="total"></h2><pre id="report"></pre></div>
+<button id="download" type="button" disabled>Save loop-commands.txt</button>
+<small id="note">The preview shows up to 50 rows. Save the complete result above.</small>
+<video controls playsinline muted loop preload="none" src="lorenz-loop.mp4" aria-label="Example camera orbit"></video>
+<div class="bar"><a href="mailto:mattbusel@gmail.com?subject=Proof%20Engine%20custom%20loop%20pack%20%28web%20tool%29">Request a custom loop pack</a></div></article></div>
+<h2>Use your own data</h2><p>Assumes four beats per bar and constant frame rate. The renderer uses a full orbit without a duplicate last frame. The nearest whole frame can introduce drift. Use a new frames folder. The second command needs FFmpeg. The preview is an example at a fixed tempo.</p>
+<section><h2>Run it in your project</h2>
+<p>Download <strong>vj-loop</strong> for <a href="https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-windows-x64.exe">Windows x64</a> &middot; <a href="https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-linux-x64">Linux x64</a> &middot; <a href="https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/SHA256SUMS">SHA-256</a>. The command below uses example settings. <a href="https://github.com/Mattbusel/proof-engine#github-actions">Automate it in GitHub Actions</a>.</p>
+<pre>vj-loop frames 1920 120</pre>
+<h2>Use with a coding agent</h2>
+<p><a href="https://github.com/Mattbusel/proof-engine/tree/main/plugins/lorenz-vj-loop">Install the Claude Code or Codex plugin</a> for the full workflow. For other supported agents, install the skill through the <a href="https://skills.sh/docs">Skills CLI</a>. The native command needs the separate download above.</p>
+<pre>npx skills add Mattbusel/proof-engine --skill lorenz-vj-loop</pre>
+</section></main>
+<script>
+'use strict';
+function check(ok,reason){if(!ok)throw Error(reason)}
+function rows(text){check(text.trim().length&&text.length<=1000000,'Use between 1 and 1,000,000 characters per input.');return text.trim().split(/\r?\n/)}
+function parse(t,i,side){try{return JSON.parse(t)}catch{throw Error(side+' needs valid JSON on line '+(i+1)+'.')}}
+function num(s,min,max){
+ check(/^\d+(?:\.\d+)?$/.test(s)&&+s>=min&&+s<=max,'Enter a number between '+min+' and '+max+'.');
+ return Number(s);
+}
+function integer(s,min,max){check(/^\d+$/.test(s),'Use whole, nonnegative numbers.');return num(s,min,max)}
+function run(d){
+ const bpm=num(d.bpm,20,400), bars=integer(d.bars,1,128), fps=num(d.fps,1,120),width=integer(d.width,160,3840);
+ check(width%32===0,'Choose a multiple of 32, such as 1280 or 1920.');
+ const target=240*bars/bpm, n=Math.round(target*fps);
+ check(n>=2&&n<=900,'The renderer needs 2–900 frames. Reduce bars or change frame rate.');
+ const height=width*9/16,delta=(n/fps-target)*1000;
+ const cmd='vj-loop frames '+width+' '+n+'\nffmpeg -n -framerate '+fps+' -i frames/%04d.ppm -c:v libx264 -pix_fmt yuv420p -movflags +faststart lorenz.mp4';
+ return [n+' frames · '+(n/fps).toFixed(3)+' s',width+' × '+height+'   /   '+(width*height*3*n/1048576).toFixed(1)+' MiB raw\nDrift per loop   '+delta.toFixed(3)+' ms\n\n'+cmd,cmd];
+}
+const byId=k=>document.getElementById(k);
+let result='';
+function display(example){
+ try{
+  const d=Object.fromEntries(["bpm","bars","fps","width"].map(k=>[k,byId(k).value]));
+  const [title,preview,output]=run(d);
+  byId('status').textContent=example?'Example result':'Your result';
+  byId('total').textContent=title;byId('report').textContent=preview;
+  result=output;byId('download').disabled=false;
+ }catch(err){clearResult('Check the inputs',err.message)}
+}
+function clearResult(title,reason){
+ result='';byId('status').textContent='Ready to calculate';
+ byId('total').textContent=title;byId('report').textContent=reason;byId('download').disabled=true;
+}
+byId('tool').addEventListener('input',()=>clearResult('Inputs changed','Run again to update the result.'));
+byId('tool').addEventListener('submit',e=>{e.preventDefault();display(false)});
+byId('tool').addEventListener('reset',()=>setTimeout(()=>display(true),0));
+byId('download').addEventListener('click',()=>{
+ if(!result)return;
+ const url=URL.createObjectURL(new Blob([result],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='loop-commands.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+});
+display(true);
+</script></body></html>
