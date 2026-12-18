@@ -1,4 +1,25 @@
-# Proof Engine: Every pixel obeys an equation.
+# proof-engine | Seamless generative VJ loops in Rust
+
+Render a seamless camera orbit around a Lorenz attractor for concert visuals and LED walls. Export frames without a GPU, window or audio device.
+
+**Try it locally** with stable Rust and Cargo from [the repository](https://github.com/Mattbusel/proof-engine). Run these commands from the repository root.
+
+```sh
+cargo run --release --no-default-features --example vj_loop -- orbit 960 120
+ffmpeg -framerate 30 -i orbit/%04d.ppm -c:v libx264 -pix_fmt yuv420p orbit.mp4
+```
+
+**Sample result** — 120 frames at 960 by 540 produce a four-second orbit at 30 fps.
+
+Choose a new directory, a width divisible by 32 from 160 to 3840 and 2 to 900 frames. Allow 199 MB for this example. The camera rotates over a fixed trace and omits the duplicate endpoint. FFmpeg encodes the preview. Transcode for your playback system.
+
+Resolume sells ready-made clips. Render your own lengths and resolutions here, then mix the results in your live set.
+
+[Request a custom loop pack](mailto:mattbusel@gmail.com?subject=Proof%20Engine%20custom%20loop%20pack)
+
+[Watch the four-second render](https://github.com/Mattbusel/proof-engine/raw/main/docs/lorenz-loop.mp4)
+
+## Library and installation
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 

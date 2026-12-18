@@ -5,11 +5,11 @@ edition = "2021"
 rust-version = "1.88"
 authors = ["Matthew Busel <matt@tensorust.com>"]
 license = "MIT"
-description = "Real-time graphics from math: glyphs and particles moved by ODEs, strange attractors and force fields, drawn with HDR bloom on OpenGL."
+description = "Render a seamless camera orbit around a Lorenz attractor for concert visuals and LED walls. Export frames without a GPU, window or audio device."
 repository = "https://github.com/Mattbusel/proof-engine"
 homepage = "https://proof-engine-rs.vercel.app/"
 documentation = "https://docs.rs/proof-engine"
-keywords = ["generative-art", "creative-coding", "graphics", "game-engine", "opengl"]
+keywords = ["generative-art", "creative-coding", "vj", "visuals", "opengl"]
 categories = ["game-engines", "graphics", "rendering", "simulation", "mathematics"]
 readme = "README.md"
 # Screenshots, GIFs and repo tooling stay on GitHub; the README links resolve there.

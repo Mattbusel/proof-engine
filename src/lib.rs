@@ -1,5 +1,11 @@
 #![allow(dead_code, unused_variables, unused_imports, unused_mut, unused_parens, non_snake_case, unreachable_patterns, unused_assignments, unused_labels, unused_doc_comments, private_interfaces, non_camel_case_types, non_upper_case_globals, clippy::all)]
 
+//! ## Seamless generative VJ loops in Rust
+//!
+//! Render a seamless camera orbit around a Lorenz attractor for concert visuals and LED walls. Export frames without a GPU, window or audio device.
+//!
+//! [Run the vj_loop example](https://github.com/Mattbusel/proof-engine#readme) from a checkout. Choose a new directory, a width divisible by 32 from 160 to 3840 and 2 to 900 frames. Allow 199 MB for this example. The camera rotates over a fixed trace and omits the duplicate endpoint. FFmpeg encodes the preview. Transcode for your playback system.
+//!
 //! # Proof Engine
 //!
 //! A Rust engine for real-time graphics where every point, glyph and
