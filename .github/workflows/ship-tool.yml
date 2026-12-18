@@ -1,0 +1,100 @@
+name: Ship vj-loop tools
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ship-tool.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ship-vj-loop
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Mattbusel/proof-engine' && github.actor == 'Mattbusel' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+      CARGO_PROFILE_RELEASE_STRIP: symbols
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Compile, check success and failure cases, stage a standalone executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --no-default-features --example vj_loop
+          exe=target/release/examples/vj_loop
+          asset=vj-loop-linux-x64
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            exe+=.exe
+            asset=vj-loop-windows-x64.exe
+          fi
+          "$exe" small 320 12
+          test "$(find small -name '*.ppm' | wc -l)" -eq 12
+          if "$exe" small 320 12; then exit 1; fi
+          mkdir -p dist
+          cp "$exe" "dist/$asset"
+      - name: Render a 1080p preview
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          target/release/examples/vj_loop orbit 1920 120
+          ffmpeg -loglevel error -framerate 30 -i orbit/%04d.ppm -c:v libx264 -pix_fmt yuv420p -crf 16 -movflags +faststart dist/lorenz-1080p.mp4
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 dist/lorenz-1080p.mp4)" = 120
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: binary-${{ runner.os }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: binary-*
+          merge-multiple: true
+          path: dist
+      - name: Publish versioned tools without replacing the main release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          test -s vj-loop-linux-x64
+          test -s vj-loop-windows-x64.exe
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          cat > ../notes.md <<'END_NOTES'
+          Render a 16:9 orbit into a new directory of numbered PPM frames. Start with the included 1080p four-second MP4 or generate a custom length. No GPU required.
+
+          Download the x86-64 executable for your platform and check its hash against SHA256SUMS. On Linux, use `chmod +x vj-loop-linux-x64`. Windows binaries are unsigned.
+
+          ```sh
+          ./vj-loop-linux-x64 orbit 960 120
+          ```
+
+          Convert your own frames with `ffmpeg -framerate 30 -i orbit/%04d.ppm -c:v libx264 -pix_fmt yuv420p orbit.mp4`.
+
+          [Input format and sample](https://github.com/Mattbusel/proof-engine#readme) · [Request custom visuals for a venue](mailto:mattbusel@gmail.com?subject=Proof%20Engine%20venue%20loop)
+          END_NOTES
+          gh release create vj-loop-v0.4.1 --target "$GITHUB_SHA" --latest=false --title "Seamless Lorenz VJ loop renderer 0.4.1" --notes-file ../notes.md ./*
+          gh release view vj-loop-v0.4.1 --json url,assets --jq '{url,files:[.assets[].name]}'
