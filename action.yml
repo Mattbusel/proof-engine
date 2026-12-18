@@ -1,0 +1,50 @@
+name: 'Lorenz VJ Loop Renderer'
+description: 'Render a seamless Lorenz orbit as a sequence of PPM frames'
+branding:
+  icon: 'film'
+  color: 'purple'
+inputs:
+  width:
+    description: 'Output width in pixels, 160 to 1920, divisible by 32'
+    required: false
+    default: '960'
+  frames:
+    description: 'Number of frames at 30 fps, 2 to 240'
+    required: false
+    default: '120'
+outputs:
+  report:
+    description: 'Absolute path to the local MP4 file for the next step in this job'
+    value: ${{ steps.run.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - name: Lorenz VJ Loop Renderer
+      id: run
+      shell: bash
+      env:
+        WIDTH: ${{ inputs.width }}
+        FRAMES: ${{ inputs.frames }}
+      run: |
+        set -euo pipefail
+        if [[ "$RUNNER_OS" != Linux || "$RUNNER_ARCH" != X64 ]]; then
+          echo "Use a Linux x64 runner with glibc 2.35 or later."
+          exit 2
+        fi
+        dir=$(mktemp -d "$RUNNER_TEMP/vj-loop.XXXXXXXX")
+        tool="$dir/vj-loop"
+        report="$dir/report.mp4"
+        trap 'rm -f -- "$tool"' EXIT
+        curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 \
+          'https://github.com/Mattbusel/proof-engine/releases/download/vj-loop-v0.4.1/vj-loop-linux-x64' -o "$tool"
+        printf '%s  %s\n' '27714083adfa95f7785c0309f85063a3b13cf9f2558e5a0ba2e2e29e228ffcbe' "$tool" | sha256sum --check --status
+        chmod 700 "$tool"
+        rc=0
+        [[ "$WIDTH" =~ ^[1-9][0-9]{2,3}$ && "$FRAMES" =~ ^[1-9][0-9]{0,2}$ ]] || exit 2
+        (( WIDTH >= 160 && WIDTH <= 1920 && WIDTH % 32 == 0 && FRAMES >= 2 && FRAMES <= 240 )) || exit 2
+        command -v ffmpeg >/dev/null || { echo 'Install FFmpeg with libx264 before running this action.'; exit 2; }
+        "$tool" "$dir/frames" "$WIDTH" "$FRAMES"
+        ffmpeg -nostdin -v error -framerate 30 -i "$dir/frames/%04d.ppm" -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$report"
+        printf '**Lorenz orbit** · %d × %d, %d frames at 30 fps\n' "$WIDTH" "$((WIDTH*9/16))" "$FRAMES" >> "$GITHUB_STEP_SUMMARY"
+        if [[ -s "$report" ]]; then printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT"; fi
+        exit "$rc"

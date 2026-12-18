@@ -1,0 +1,41 @@
+name: Verify vj-loop action
+on:
+  push:
+    paths:
+      - 'action.yml'
+      - '.github/workflows/verify-action.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - uses: ./
+        id: good
+        with:
+          width: '320'
+          frames: '12'
+      - name: Verify output
+        env:
+          REPORT: ${{ steps.good.outputs.report }}
+        run: |
+          set -euo pipefail
+          test -s "$REPORT"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of csv=p=0 "$REPORT")" = '320,180,12'
+      - uses: ./
+        id: bad
+        continue-on-error: true
+        with:
+          width: '321'
+          frames: '12'
+      - name: Reject a false pass
+        if: steps.bad.outcome != 'failure'
+        run: exit 1
